@@ -33,6 +33,14 @@ def _aware(value):
     return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 
+def _iso(text):
+    """Python 3.10 only reads 3 or 6 fraction digits and offsets with a colon."""
+    text = text.replace("Z", "+00:00")
+    text = re.sub(r"\.(\d+)", lambda m: "." + m[1][:6].ljust(6, "0"), text)
+    text = re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", text)
+    return _aware(datetime.fromisoformat(text))
+
+
 def parse_ssh(line, year):
     prefix = SSH_PREFIX.match(line)
     if not prefix:
@@ -44,7 +52,7 @@ def parse_ssh(line, year):
         return None
     try:
         if prefix["iso"]:
-            time = _aware(datetime.fromisoformat(prefix["iso"].replace("Z", "+00:00")))
+            time = _iso(prefix["iso"])
         else:  # classic syslog has no year
             time = _aware(datetime.strptime(f"{year} {prefix['old']}", "%Y %b %d %H:%M:%S"))
     except ValueError:
