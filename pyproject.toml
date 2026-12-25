@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Detect attacks in SSH and web server logs"
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 
 [project.scripts]
 logsentry = "logsentry.cli:main"
